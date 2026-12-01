@@ -1,0 +1,254 @@
+.inv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Personalised banner */
+.inv-banner {
+  background: linear-gradient(120deg, var(--brand-900), var(--brand-700));
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-6);
+  box-shadow: var(--shadow-md);
+}
+
+.inv-banner .eyebrow {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.inv-banner-text {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+/* Card grid */
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.inv-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.inv-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.inv-card.is-recommended {
+  border-color: var(--accent-600);
+  box-shadow: 0 0 0 1px var(--accent-600), var(--shadow-sm);
+}
+
+.inv-rec-flag {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  background: var(--accent-600);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+  padding: 0.28rem 0.7rem;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Card head - distinct risk treatment */
+.inv-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.inv-card-head.risk-low {
+  background: var(--success-bg);
+}
+
+.inv-card-head.risk-medium {
+  background: var(--warning-bg);
+}
+
+.inv-card-head.risk-high {
+  background: var(--danger-bg);
+}
+
+.inv-card-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.inv-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  flex: 1;
+}
+
+.inv-card-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.inv-returns {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.8rem;
+}
+
+.inv-returns-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+.inv-returns-value {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.inv-card-desc {
+  font-size: 0.86rem;
+  color: var(--text-2);
+  line-height: 1.55;
+  flex: 1;
+}
+
+.inv-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.inv-benefit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.22rem 0.6rem;
+}
+
+.inv-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 0.1rem;
+}
+
+/* Resources */
+.inv-resources {
+  padding-top: var(--space-3);
+}
+
+.inv-market-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+
+.inv-market-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--space-4);
+  color: var(--text);
+  border-color: var(--border);
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+}
+
+.inv-market-card:hover {
+  color: var(--text);
+  border-color: var(--accent-600);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.inv-market-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.inv-market-desc {
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+.inv-market-arrow {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  color: var(--text-3);
+  font-weight: 700;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.inv-market-card:hover .inv-market-arrow {
+  color: var(--accent-600);
+  transform: translateX(3px);
+}
+
+/* Disclaimer */
+.inv-disclaimer p {
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 1050px) {
+  .inv-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .inv-market-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .inv-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .inv-market-grid {
+    grid-template-columns: 1fr;
+  }
+}

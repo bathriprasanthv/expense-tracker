@@ -1,0 +1,18 @@
+
+> asset-tracker@0.1.0 build
+> react-scripts build
+
+Creating an optimized production build...
+Failed to compile.
+
+[eslint] 
+src\components\Navbar\Navbar.js
+  Line 8:20:  'useNavigate' is not defined  no-undef
+  Line 9:28:  'useApp' is not defined       no-undef
+
+src\pages\About\AboutPage.js
+Syntax error: Identifier 'techStack' has already been declared. (251:6) (251:6)
+
+Search for the keywords to learn more about each error.
+
+

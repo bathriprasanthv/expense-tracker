@@ -1,0 +1,47 @@
+.score-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.75rem 2rem;
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+}
+
+.score-card-header {
+  margin-bottom: 0.5rem;
+}
+
+.score-card-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.score-card-value {
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--brand-900);
+  line-height: 1.15;
+}
+
+.score-card-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-2);
+  line-height: 1.6;
+  margin-top: 0.5rem;
+}
+
+.score-card-blue {
+  border-top: 4px solid var(--accent-600);
+}
+.score-card-green {
+  border-top: 4px solid var(--success);
+}
+.score-card-orange {
+  border-top: 4px solid var(--warning);
+}
