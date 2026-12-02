@@ -1,0 +1,53 @@
+.workspace-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.workspace-body {
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+}
+
+.workspace-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-bottom: 48px;
+}
+
+.copilot-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 450;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--brand-900);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.copilot-fab:hover {
+  background: var(--accent-600);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1024px) {
+  .workspace-main {
+    padding-bottom: 80px;
+  }
+  .copilot-fab {
+    display: none;
+  }
+}

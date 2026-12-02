@@ -1,108 +1,129 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { formatINR } from '../../utils/formatters';
 import './InvestmentsPage.css';
 
-const INVESTMENTS = [
+const INVESTMENT_OPTIONS = [
   {
-    key: 'stocks',
-    title: 'Stocks',
-    desc: 'Direct equity investments in top Indian companies listed on NSE and BSE.',
-    benefits: ['High long-term returns', 'Ownership in companies', 'Dividend income'],
-    risk: 'High',
-    returns: '12–18% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/Stock',
-    marketUrl: 'https://www.nseindia.com',
+    key: null,
+    title: 'Fixed Deposits (FD)',
+    risk: 'Low',
+    horizon: '6 months – 5 years',
+    liquidity: 'High (premature withdrawal with minor penalty)',
+    benefits: ['Capital preservation', 'Predictable interest income', 'DICGC insured up to ₹5L per bank'],
+    risks: ['Returns may trail inflation', 'Interest is taxable at slab rate'],
+    research: ['Compare bank credit ratings', 'Check premature withdrawal penalty', 'Evaluate post-tax yield'],
+    suitability: ({ riskPref, hasEmergencyGap }) =>
+      hasEmergencyGap || riskPref === 'Conservative'
+        ? 'Highly relevant right now for building a stable emergency reserve or low-volatility corpus.'
+        : 'Useful for parking short-term goals or emergency funds safely.',
+  },
+  {
+    key: null,
+    title: 'Recurring Deposits (RD)',
+    risk: 'Low',
+    horizon: '1 – 5 years',
+    liquidity: 'Moderate (penalty on early closure)',
+    benefits: ['Builds disciplined monthly saving habit', 'Fixed tenure and predictable maturity', 'Low minimum monthly amount'],
+    risks: ['Lower inflation-adjusted growth', 'Interest taxed as per income slab'],
+    research: ['Compare RD rates across scheduled banks', 'Check lock-in and auto-debit rules'],
+    suitability: ({ monthlySavings }) =>
+      monthlySavings > 0
+        ? `Relevant if you want to automate a fixed portion of your ${formatINR(monthlySavings)} monthly surplus for near-term goals.`
+        : 'Consider once your monthly cashflow turns positive.',
   },
   {
     key: 'mutual-funds',
     title: 'Mutual Funds',
-    desc: 'Professionally managed diversified portfolios pooling money from multiple investors.',
-    benefits: ['Professional management', 'Diversification', 'Flexible investment amounts'],
     risk: 'Medium',
-    returns: '10–15% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/Mutual_fund',
-    marketUrl: 'https://www.moneycontrol.com/mutual-funds/',
-  },
-  {
-    key: null,
-    title: 'SIP',
-    desc: 'Systematic Investment Plan — invest small fixed amounts regularly in mutual funds.',
-    benefits: ['Rupee cost averaging', 'Disciplined investing', 'Start with ₹500/month'],
-    risk: 'Medium',
-    returns: '10–14% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/Systematic_investment_plan',
-    marketUrl: 'https://groww.in',
+    horizon: '3 – 7+ years',
+    liquidity: 'High for open-ended funds (T+1 to T+3 settlement)',
+    benefits: ['Professional fund management', 'Diversification across securities', 'SIP starting from small amounts'],
+    risks: ['Market volatility', 'Expense ratio and exit load impact net outcome'],
+    research: ['Check expense ratio & SEBI category', 'Review 5-year rolling consistency', 'Verify fund manager tenure'],
+    suitability: ({ riskPref, horizon }) =>
+      riskPref !== 'Conservative' || !horizon.includes('Short-term')
+        ? 'Well-suited for medium-to-long-term wealth building through systematic monthly investing.'
+        : 'Consider debt or conservative hybrid categories if your horizon is short.',
   },
   {
     key: 'nifty',
-    title: 'Nifty 50',
-    desc: "Track India's top 50 companies with low-cost Nifty 50 index funds.",
-    benefits: ['Low expense ratio', 'Market-linked returns', 'Broad diversification'],
+    title: 'Index Funds',
     risk: 'Medium',
-    returns: '11–14% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/NIFTY_50',
-    marketUrl: 'https://www.nseindia.com',
+    horizon: '5+ years',
+    liquidity: 'High (open-ended units redeemable anytime)',
+    benefits: ['Low expense ratio', 'Broad market exposure (Nifty 50 / Sensex)', 'No active manager bias'],
+    risks: ['Full market downside exposure during corrections', 'Tracking error'],
+    research: ['Compare tracking error and TER', 'Prefer direct plans if investing independently'],
+    suitability: ({ horizon }) =>
+      horizon.includes('Long-term')
+        ? 'Strong match for your long-term investment horizon as a core portfolio holding.'
+        : 'Best held for 5+ years to smooth out equity market cycles.',
   },
   {
-    key: null,
-    title: 'Sensex',
-    desc: "BSE Sensex index funds tracking India's top 30 blue-chip companies.",
-    benefits: ['Blue-chip exposure', 'Passive investing', 'Long-term wealth creation'],
-    risk: 'Medium',
-    returns: '11–13% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/BSE_SENSEX',
-    marketUrl: 'https://www.bseindia.com',
+    key: 'stocks',
+    title: 'Stocks (Direct Equity)',
+    risk: 'High',
+    horizon: '5+ years',
+    liquidity: 'High on NSE/BSE during market hours',
+    benefits: ['Direct ownership in businesses', 'Potential for long-term compounding & dividends'],
+    risks: ['High price volatility and capital loss risk', 'Requires company-level research'],
+    research: ['Study balance sheet debt & cashflows', 'Check valuation multiples & governance', 'Avoid concentration in one stock'],
+    suitability: ({ riskPref, hasEmergencyGap }) =>
+      riskPref === 'Aggressive' && !hasEmergencyGap
+        ? 'Aligned with your aggressive risk preference, provided core emergency & insurance needs are covered.'
+        : 'Approach cautiously; ensure emergency reserves and diversified funds are in place first.',
   },
   {
     key: 'digital-gold',
-    title: 'Digital Gold',
-    desc: 'Buy 24K pure gold online without physical storage. Hedge against inflation.',
-    benefits: ['No storage hassle', 'Start from ₹1', 'Inflation hedge'],
+    title: 'Gold (ETF / Sovereign / Digital)',
     risk: 'Low',
-    returns: '8–12% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/Gold_as_an_investment',
-    marketUrl: 'https://groww.in',
+    horizon: '3 – 5+ years',
+    liquidity: 'High for Gold ETFs; lock-in applies to SGBs',
+    benefits: ['Hedge against inflation and currency depreciation', 'Low correlation with equities'],
+    risks: ['Does not generate regular cashflow', 'Prices fluctuate with global macro trends'],
+    research: ['Compare Gold ETF expense ratios vs physical making charges', 'Check storage/purity/tax rules'],
+    suitability: () => 'Often used as a 5–10% portfolio diversifier against inflation.',
   },
   {
     key: null,
-    title: 'Gold ETF',
-    desc: 'Exchange-traded gold funds — liquid, cost-effective gold investment on stock exchanges.',
-    benefits: ['High liquidity', 'No making charges', 'Transparent pricing'],
-    risk: 'Low',
-    returns: '8–11% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/Gold_exchange-traded_product',
-    marketUrl: 'https://www.nseindia.com',
+    title: 'Silver',
+    risk: 'Medium',
+    horizon: '3 – 5+ years',
+    liquidity: 'Moderate to High (Silver ETFs)',
+    benefits: ['Industrial + precious metal demand', 'Portfolio diversification'],
+    risks: ['More volatile than gold', 'No regular income'],
+    research: ['Compare Silver ETF liquidity & spreads', 'Understand industrial cycle sensitivity'],
+    suitability: () => 'Suitable only as a small satellite allocation if you already hold core assets.',
   },
   {
-    key: 'crypto',
-    title: 'Cryptocurrency',
-    desc: 'High-risk, high-reward digital assets. Bitcoin, Ethereum and altcoins.',
-    benefits: ['High growth potential', 'Decentralised', '24/7 market'],
-    risk: 'High',
-    returns: 'Variable',
-    learnUrl: 'https://en.wikipedia.org/wiki/Cryptocurrency',
-    marketUrl: 'https://www.moneycontrol.com',
+    key: null,
+    title: 'Government Bonds (G-Secs / T-Bills)',
+    risk: 'Low',
+    horizon: '91 days – 10+ years',
+    liquidity: 'Moderate (RBI Retail Direct / secondary market)',
+    benefits: ['Sovereign backing with minimal default risk', 'Predictable coupon schedule'],
+    risks: ['Interest-rate risk if sold before maturity', 'Lower liquidity in secondary retail lots'],
+    research: ['Check yield-to-maturity (YTM) and maturity date', 'Explore RBI Retail Direct portal'],
+    suitability: ({ riskPref }) =>
+      riskPref === 'Conservative'
+        ? 'Highly relevant for capital preservation and predictable fixed-income cashflows.'
+        : 'Useful for stabilizing overall portfolio volatility.',
   },
   {
     key: 'real-estate',
     title: 'Real Estate',
-    desc: 'Property investments for rental income and long-term capital appreciation.',
-    benefits: ['Rental income', 'Capital appreciation', 'Tangible asset'],
     risk: 'Medium',
-    returns: '8–12% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/Real_estate',
-    marketUrl: 'https://www.screener.in',
-  },
-  {
-    key: null,
-    title: 'Fixed Deposit',
-    desc: 'Safe, guaranteed returns with capital protection. Ideal for conservative investors.',
-    benefits: ['Capital protection', 'Guaranteed returns', 'DICGC insured up to ₹5L'],
-    risk: 'Low',
-    returns: '6–8% p.a.',
-    learnUrl: 'https://en.wikipedia.org/wiki/Fixed_deposit',
-    marketUrl: 'https://www.moneycontrol.com',
+    horizon: '7+ years',
+    liquidity: 'Low (high ticket size, longer sale cycle)',
+    benefits: ['Tangible asset', 'Potential rental yield and long-term appreciation'],
+    risks: ['High capital requirement & illiquidity', 'Maintenance, stamp duty, and vacancy risk'],
+    research: ['Verify RERA registration & clear title', 'Calculate net rental yield after taxes & maintenance'],
+    suitability: ({ totalAssets }) =>
+      totalAssets >= 1000000
+        ? 'Relevant if you have sufficient capital without over-leveraging via high-EMI loans.'
+        : 'Consider building liquid financial assets first before committing large capital to property.',
   },
 ];
 
@@ -112,134 +133,125 @@ const RISK_CLASS = {
   High: 'risk-high',
 };
 
-const MARKET_LINKS = [
-  { name: 'NSE India', url: 'https://www.nseindia.com', desc: 'National Stock Exchange' },
-  { name: 'BSE India', url: 'https://www.bseindia.com', desc: 'Bombay Stock Exchange' },
-  { name: 'MoneyControl', url: 'https://www.moneycontrol.com', desc: 'Market news & data' },
-  { name: 'Screener.in', url: 'https://www.screener.in', desc: 'Stock analysis tool' },
-  { name: 'Tickertape', url: 'https://www.tickertape.in', desc: 'Portfolio analytics' },
-  { name: 'Groww', url: 'https://groww.in', desc: 'Invest in MF & stocks' },
-  { name: 'Zerodha Varsity', url: 'https://zerodha.com/varsity', desc: 'Free financial education' },
-  { name: 'MSN Money', url: 'https://www.msn.com/en-in/money', desc: 'Global market data' },
-];
-
 function InvestmentsPage() {
-  const { financialScore, scoreGenerated, getSuggestion, getInvestmentSuggestions } = useApp();
-  const suggestedNames = getInvestmentSuggestions().map((s) => s.name);
+  const { user, summary, isAuthenticated } = useApp();
+  const [riskOverride, setRiskOverride] = useState(user?.risk_preference || 'Moderate');
+  const [horizonOverride, setHorizonOverride] = useState(user?.investment_horizon || 'Long-term (5+ yrs)');
 
-  const health = financialScore >= 80
-    ? { label: 'Excellent', color: 'var(--success)' }
-    : financialScore >= 60
-      ? { label: 'Good', color: 'var(--accent-600)' }
-      : financialScore >= 40
-        ? { label: 'Average', color: 'var(--warning)' }
-        : { label: 'Poor', color: 'var(--danger)' };
+  const emergencyTarget = (summary.monthlyExpenses + summary.totalMonthlyEmi) * (user?.emergency_fund_months || 6);
+  const hasEmergencyGap = emergencyTarget > 0 && summary.emergencyFundTotal < emergencyTarget;
+
+  const ctx = {
+    riskPref: riskOverride,
+    horizon: horizonOverride,
+    monthlySavings: summary.monthlySavings,
+    totalAssets: summary.totalAssets,
+    hasEmergencyGap,
+  };
 
   return (
-    <div className="inv-page page">
-      <div className="container inv-stack">
-
+    <div className="page">
+      <div className="container stack">
         <div className="page-header">
           <div>
-            <h1 className="page-title">Investment Explorer</h1>
+            <h1 className="page-title">Investment Recommendations</h1>
             <p className="page-subtitle">
-              Ten ways to grow your wealth. Explore each option, its risk profile and expected returns.
+              Educational guidance tailored to your financial position, risk preference, and investment horizon.
             </p>
           </div>
-          {scoreGenerated && (
-            <div className="page-score-chip">
-              <span className="badge" style={{ backgroundColor: 'var(--bg)', color: health.color }}>
-                {health.label}
+          {isAuthenticated && (
+            <Link to="/profile" className="btn btn-secondary btn-sm">
+              Update Saved Preferences
+            </Link>
+          )}
+        </div>
+
+        {/* Context & Preference Controls */}
+        <div className="card card-pad">
+          <div className="inv-pref-bar">
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label className="field-label">Risk Preference</label>
+              <select className="select" value={riskOverride} onChange={(e) => setRiskOverride(e.target.value)}>
+                <option value="Conservative">Conservative</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Aggressive">Aggressive</option>
+              </select>
+            </div>
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label className="field-label">Investment Time Horizon</label>
+              <select className="select" value={horizonOverride} onChange={(e) => setHorizonOverride(e.target.value)}>
+                <option value="Short-term (< 2 yrs)">Short-term (&lt; 2 yrs)</option>
+                <option value="Medium-term (2-5 yrs)">Medium-term (2–5 yrs)</option>
+                <option value="Long-term (5+ yrs)">Long-term (5+ yrs)</option>
+              </select>
+            </div>
+            {isAuthenticated && (
+              <div className="inv-context-summary">
+                <div><strong>Monthly Surplus:</strong> {formatINR(summary.monthlySavings)}</div>
+                <div><strong>Liabilities:</strong> {formatINR(summary.totalLiabilities)}</div>
+                <div><strong>Insurance:</strong> {summary.hasHealthInsurance ? 'Health Active' : 'No Health Cover'}</div>
+              </div>
+            )}
+          </div>
+          {isAuthenticated && hasEmergencyGap && (
+            <div className="alert alert-info mt-4" style={{ marginBottom: 0 }}>
+              <span>
+                <strong>Foundation Priority:</strong> Your emergency fund ({formatINR(summary.emergencyFundTotal)}) is below your {user?.emergency_fund_months || 6}-month target ({formatINR(emergencyTarget)}). Prioritize liquid, low-risk options first.
               </span>
-              <span className="page-score-value">{financialScore}/100</span>
             </div>
           )}
         </div>
 
-        {scoreGenerated && (
-          <div className="inv-banner">
-            <span className="eyebrow">Personalised Recommendation</span>
-            <p className="inv-banner-text">{getSuggestion()}</p>
-          </div>
-        )}
-
+        {/* 9 Educational Investment Cards */}
         <div className="inv-grid">
-          {INVESTMENTS.map((inv) => {
-            const isRecommended = scoreGenerated && suggestedNames.includes(inv.title);
-            const initials = inv.title.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-            return (
-              <article
-                key={inv.title}
-                className={`inv-card card ${isRecommended ? 'is-recommended' : ''}`}
-              >
-                {isRecommended && (
-                  <span className="inv-rec-flag">Recommended for You</span>
-                )}
-                <div className={`inv-card-head risk-${inv.risk.toLowerCase()}`}>
-                  <span className="inv-card-mark">{initials}</span>
-                  <span className={`risk-badge ${RISK_CLASS[inv.risk]}`}>{inv.risk} Risk</span>
+          {INVESTMENT_OPTIONS.map((inv) => (
+            <article key={inv.title} className="inv-card card">
+              <div className={`inv-card-head risk-${inv.risk.toLowerCase()}`}>
+                <span className="inv-card-title-top">{inv.title}</span>
+                <span className={`risk-badge ${RISK_CLASS[inv.risk]}`}>{inv.risk} Risk</span>
+              </div>
+              <div className="inv-card-body">
+                <div className="inv-meta-row">
+                  <span><strong>Horizon:</strong> {inv.horizon}</span>
+                  <span><strong>Liquidity:</strong> {inv.liquidity}</span>
                 </div>
-                <div className="inv-card-body">
-                  <h2 className="inv-card-title">{inv.title}</h2>
-                  <div className="inv-returns">
-                    <span className="inv-returns-label">Expected Returns</span>
-                    <span className="inv-returns-value">{inv.returns}</span>
-                  </div>
-                  <p className="inv-card-desc">{inv.desc}</p>
-                  <div className="inv-benefits">
-                    {inv.benefits.map((b) => (
-                      <span className="inv-benefit" key={b}>{b}</span>
-                    ))}
-                  </div>
+
+                <div className="inv-relevance">
+                  <strong>Why it may be relevant:</strong> {inv.suitability(ctx)}
+                </div>
+
+                <div className="inv-list-block">
+                  <strong>Potential Benefits:</strong>
+                  <ul>{inv.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
+                </div>
+
+                <div className="inv-list-block">
+                  <strong>Main Risks:</strong>
+                  <ul>{inv.risks.map((r) => <li key={r}>{r}</li>)}</ul>
+                </div>
+
+                <div className="inv-list-block">
+                  <strong>Research Before Investing:</strong>
+                  <ul>{inv.research.map((f) => <li key={f}>{f}</li>)}</ul>
+                </div>
+
+                {inv.key && (
                   <div className="inv-card-actions">
-                    {inv.key ? (
-                      <Link to={`/investment/${inv.key}`} className="btn btn-primary btn-sm">Read Guide</Link>
-                    ) : (
-                      <a href={inv.learnUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-                        Learn More
-                      </a>
-                    )}
-                    <a href={inv.marketUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-                      View Market
-                    </a>
+                    <Link to={`/investment/${inv.key}`} className="btn btn-primary btn-sm">
+                      Read Educational Guide
+                    </Link>
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                )}
+              </div>
+            </article>
+          ))}
         </div>
 
-        <section className="inv-resources">
-          <div className="section-head">
-            <span className="eyebrow">Market Resources</span>
-            <h2 className="section-title">Trusted Market Platforms</h2>
-            <p className="section-desc">Links open in a new tab. Verify current prices before investing.</p>
-          </div>
-          <div className="inv-market-grid">
-            {MARKET_LINKS.map((link) => (
-              <a
-                key={link.name}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inv-market-card card"
-              >
-                <div className="inv-market-name">{link.name}</div>
-                <div className="inv-market-desc">{link.desc}</div>
-                <span className="inv-market-arrow">→</span>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <div className="alert alert-info inv-disclaimer">
+        <div className="alert alert-info">
           <p>
-            <strong>Disclaimer:</strong> All investment information is for educational purposes only.
-            Consult a SEBI-registered financial advisor before making investment decisions.
-            Past performance does not guarantee future results.
+            <strong>Educational Disclaimer:</strong> All information on this page is strictly educational and does not constitute regulated financial advice or guarantee future returns. Always verify official scheme documents and consult a SEBI-registered investment advisor before investing.
           </p>
         </div>
-
       </div>
     </div>
   );

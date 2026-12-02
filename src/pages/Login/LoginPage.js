@@ -1,14 +1,20 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { loginUser, registerUser } from '../../api/financialApi';
 import './LoginPage.css';
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { setUser } = useApp();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const { loginSession } = useApp();
 
-  const [isRegister, setIsRegister] = useState(false);
+  const [isRegister, setIsRegister] = useState(searchParams.get('mode') === 'register');
+
+  useEffect(() => {
+    setIsRegister(searchParams.get('mode') === 'register');
+  }, [searchParams]);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -50,6 +56,11 @@ function LoginPage() {
       if (isRegister) {
         const result = await registerUser({ name, email, password });
         if (result.success) {
+          if (result.token && result.user) {
+            loginSession(result.user, result.token);
+            navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
+            return;
+          }
           setSuccess('Account created! You can now log in.');
           setIsRegister(false);
           setName('');
@@ -60,8 +71,8 @@ function LoginPage() {
       } else {
         const result = await loginUser({ email, password });
         if (result.success) {
-          setUser(result.user);
-          navigate('/dashboard');
+          loginSession(result.user, result.token);
+          navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
         }
       }
     } catch (err) {

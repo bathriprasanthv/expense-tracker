@@ -1,19 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
-import logoImg from '../../assets/asset-tracker logo.png';
+import logoImg from '../../assets/brand-mark.svg';
 import './Navbar.css';
 
-const NAV_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/assets', label: 'Assets' },
-  { to: '/investments', label: 'Investments' },
-  { to: '/about', label: 'About' },
-];
-
 function Navbar() {
-  const { user, logout } = useApp();
+  const { user, isAuthenticated, logout } = useApp();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -42,31 +34,47 @@ function Navbar() {
         </Link>
 
         <ul className={`navbar-menu ${menuOpen ? 'is-open' : ''}`}>
-          {NAV_LINKS.map(({ to, label }) => (
-            <li key={to}>
-              <NavLink
-                to={to}
-                end={to === '/'}
-                className={({ isActive }) => `navbar-link ${isActive ? 'is-active' : ''}`}
-                onClick={closeMenu}
-              >
-                {label}
-              </NavLink>
-            </li>
-          ))}
+          <li>
+            <NavLink to="/" end className={({ isActive }) => `navbar-link ${isActive ? 'is-active' : ''}`} onClick={closeMenu}>
+              Home
+            </NavLink>
+          </li>
+          <li>
+            <a href="/#features" className="navbar-link" onClick={closeMenu}>
+              Features
+            </a>
+          </li>
+          <li>
+            <a href="/#how-it-works" className="navbar-link" onClick={closeMenu}>
+              How It Works
+            </a>
+          </li>
+          <li>
+            <NavLink to="/about" className={({ isActive }) => `navbar-link ${isActive ? 'is-active' : ''}`} onClick={closeMenu}>
+              About
+            </NavLink>
+          </li>
+
           <li className="navbar-user">
-            {user ? (
+            {isAuthenticated ? (
               <div className="navbar-user-box">
                 <span className="navbar-avatar">{initial}</span>
-                <span className="navbar-user-name">{user.name}</span>
+                <Link to="/dashboard" className="navbar-user-name" onClick={closeMenu} style={{ color: '#fff' }}>
+                  Dashboard
+                </Link>
                 <button className="navbar-signout" onClick={handleSignOut}>
                   Sign out
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="btn btn-primary btn-sm navbar-signin" onClick={closeMenu}>
-                Sign In
-              </Link>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Link to="/login" className="navbar-link" onClick={closeMenu}>
+                  Sign In
+                </Link>
+                <Link to="/login?mode=register" className="btn btn-accent btn-sm navbar-signin" onClick={closeMenu}>
+                  Get Started
+                </Link>
+              </div>
             )}
           </li>
         </ul>

@@ -1,353 +1,511 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import propertyVideo from '../../assets/property.mp4';
-import savingImg from '../../assets/saving.jpg';
-import goldImg from '../../assets/gold.jpg';
-import stockImg from '../../assets/stock.webp';
-import mutualFundsImg from '../../assets/Mutual-Funds.webp';
-import realEstateImg from '../../assets/real-estate.jpg';
-import vehicleImg from '../../assets/vehicle.jpg';
-import investmentImg from '../../assets/inversment image.jpg';
-import cryptoImg from '../../assets/crypto.jpg';
 import './LandingPage.css';
 
-const capabilities = [
+const FEATURES = [
   {
-    title: 'Asset Tracking',
-    desc: 'Record the value of gold, silver, land, house, vehicles and bank savings in one place.',
+    title: 'Unified Income & Expense Ledger',
+    desc: 'Log salaries, freelance income, and categorized expenses with payment method tracking and date filters.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M7 17V7m0 0-3 3m3-3 3 3M17 7v10m0 0-3-3m3 3 3-3" />
+      </svg>
+    ),
   },
   {
-    title: 'Financial Health Score',
-    desc: 'Get a score out of 100 based on your savings rate, asset diversity and investment habits.',
+    title: 'Physical & Financial Assets',
+    desc: 'Track gold, silver, real estate, vehicles, fixed deposits, mutual funds, stocks, and bonds in INR.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+        <path d="m2 12 10 5 10-5" />
+        <path d="m2 17 10 5 10-5" />
+      </svg>
+    ),
   },
   {
-    title: 'Savings Analysis',
-    desc: 'Monitor monthly income, expenses and savings with live, real-time calculations.',
+    title: 'Savings & Emergency Reserves',
+    desc: 'Monitor savings account balances, monthly savings targets, and emergency fund adequacy.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M19 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z" />
+        <path d="M16 13h2" />
+      </svg>
+    ),
   },
   {
-    title: 'Investment Guidance',
-    desc: 'Receive personalised recommendations matched to your score and risk profile.',
-  },
-];
-
-const howItWorks = [
-  {
-    title: 'Track',
-    desc: 'Add your salary, monthly expenses, physical assets and current investments.',
-  },
-  {
-    title: 'Analyze',
-    desc: 'The platform computes total assets, monthly balance and net worth instantly.',
+    title: 'Insurance & Liability Control',
+    desc: 'Track health & term policies, renewal dates, outstanding loan balances, EMIs, and interest rates.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M12 3 4 7v5c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V7l-8-4Z" />
+        <path d="m9.5 12.5 1.5 1.5 3.5-3.5" />
+      </svg>
+    ),
   },
   {
-    title: 'Score',
-    desc: 'A 0-100 Financial Health Score rates your current financial position.',
+    title: 'AI Financial Health & Forecasts',
+    desc: 'Transparent 0–100 health scoring, expense trend forecasting, and 3-scenario net worth projections.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <circle cx="12" cy="12" r="3.5" />
+        <path d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+      </svg>
+    ),
   },
   {
-    title: 'Improve',
-    desc: 'Get tailored investment suggestions to grow your score and wealth.',
-  },
-];
-
-const healthLevels = [
-  { label: 'Poor', range: '0-39', color: 'danger', desc: 'Start with Fixed Deposits and Digital Gold to build a safe foundation.' },
-  { label: 'Average', range: '40-59', color: 'warning', desc: 'Consider SIP in Mutual Funds and Nifty 50 Index Funds.' },
-  { label: 'Good', range: '60-79', color: 'accent', desc: 'Explore Stocks, Real Estate and diversified portfolios.' },
-  { label: 'Excellent', range: '80-100', color: 'success', desc: 'Advanced options like direct equity, REITs and international funds.' },
-];
-
-const assetCards = [
-  { img: goldImg, label: 'Gold & Silver' },
-  { img: realEstateImg, label: 'Land & House' },
-  { img: vehicleImg, label: 'Vehicles' },
-  { img: savingImg, label: 'Savings' },
-];
-
-const investmentHighlights = [
-  { img: stockImg, title: 'Stocks & Equity', desc: 'Direct equity investments in top Indian companies.' },
-  { img: mutualFundsImg, title: 'Mutual Funds & SIP', desc: 'Professionally managed portfolios with systematic plans.' },
-  { img: cryptoImg, title: 'Cryptocurrency', desc: 'High-risk, high-reward digital assets for aggressive investors.' },
-];
-
-const benefits = [
-  {
-    title: 'Real-Time Calculations',
-    desc: 'Every value updates instantly as you type. No page refresh, no waiting.',
-  },
-  {
-    title: 'Secure & Private',
-    desc: 'Your financial data is encrypted and stored securely. Only you can access it.',
-  },
-  {
-    title: 'India-Specific',
-    desc: 'Built for Indian salaried professionals with INR-based calculations throughout.',
-  },
-  {
-    title: 'Educational',
-    desc: 'Learn about investing through links to trusted sources like NSE, BSE and Groww.',
+    title: 'Audit-Ready Reports & Exports',
+    desc: 'Generate monthly, annual, asset, and net-worth reports with one-click CSV and PDF export.',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6M8 13h8M8 17h5" />
+      </svg>
+    ),
   },
 ];
 
-const faqs = [
-  { q: 'What is the Financial Score?', a: 'Your score (0-100) is calculated from your savings rate, asset diversity, investment habits and expense ratio. A higher score means stronger financial health.' },
-  { q: 'How are assets tracked?', a: 'Enter the estimated value of gold, silver, land, house and vehicles. The app automatically adds them into Total Assets and Net Worth.' },
-  { q: 'Is my data safe?', a: 'Yes. All data is stored securely and encrypted. You can save records to the database when logged in and delete them any time.' },
-  { q: 'Are investment suggestions personalised?', a: 'Yes. Suggestions adapt to your Financial Score - conservative options for lower scores, aggressive options for higher scores.' },
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    title: 'Create Your Secure Account',
+    desc: 'Register in seconds. Every financial record is isolated to your authenticated user profile in MySQL.',
+  },
+  {
+    step: '02',
+    title: 'Record Cashflow & Holdings',
+    desc: 'Add monthly income, categorized expenses, savings, physical & financial assets, insurance, and loans.',
+  },
+  {
+    step: '03',
+    title: 'Analyze Health & Trends',
+    desc: 'Your dashboard calculates Net Worth, Savings Rate, and a transparent 5-factor Financial Health Score.',
+  },
+  {
+    step: '04',
+    title: 'Forecast & Optimize',
+    desc: 'Review data-backed expense forecasts, net-worth scenarios, and educational investment guidance.',
+  },
+];
+
+const DEMO_TABS = {
+  overview: {
+    label: 'Portfolio Overview',
+    metrics: [
+      { label: 'Net Worth', val: '₹24,80,000', note: 'Assets minus Liabilities' },
+      { label: 'Monthly Income', val: '₹1,15,000', note: 'Salary + Freelance' },
+      { label: 'Monthly Expenses', val: '₹54,200', note: '47.1% of income' },
+      { label: 'Health Score', val: '82 / 100', note: 'Excellent' },
+    ],
+    bars: [
+      { name: 'Mutual Funds & Index', pct: 42, amt: '₹12,60,000' },
+      { name: 'Physical Gold & Property', pct: 34, amt: '₹10,20,000' },
+      { name: 'Emergency & Bank Savings', pct: 24, amt: '₹7,20,000' },
+    ],
+  },
+  cashflow: {
+    label: 'Cashflow & Savings',
+    metrics: [
+      { label: 'Monthly Surplus', val: '₹60,800', note: '52.9% savings rate' },
+      { label: 'Emergency Reserve', val: '₹4,50,000', note: '7.5 months covered' },
+      { label: 'Active EMIs', val: '₹18,500', note: '16.1% EMI-to-income' },
+      { label: 'Insurance Cover', val: '₹1.15 Cr', note: 'Health + Term active' },
+    ],
+    bars: [
+      { name: 'Rent & Utilities', pct: 44, amt: '₹23,800' },
+      { name: 'Food & Household', pct: 26, amt: '₹14,100' },
+      { name: 'Transport & Healthcare', pct: 18, amt: '₹9,800' },
+      { name: 'Discretionary', pct: 12, amt: '₹6,500' },
+    ],
+  },
+  forecast: {
+    label: 'AI Net Worth Projection',
+    metrics: [
+      { label: 'Current Net Worth', val: '₹24,80,000', note: 'Baseline' },
+      { label: '12-Mo Conservative (5%)', val: '₹31,94,000', note: '80% savings retained' },
+      { label: '12-Mo Moderate (9%)', val: '₹34,47,000', note: '100% savings retained' },
+      { label: '12-Mo Optimistic (13%)', val: '₹36,75,000', note: '115% savings retained' },
+    ],
+    bars: [
+      { name: 'Savings Rate Factor', pct: 100, amt: '25 / 25 pts' },
+      { name: 'Emergency Fund Factor', pct: 90, amt: '18 / 20 pts' },
+      { name: 'Debt Management Factor', pct: 90, amt: '18 / 20 pts' },
+    ],
+  },
+};
+
+const ASSET_CLASSES = [
+  { group: 'Physical Assets', items: ['Gold & Jewellery', 'Silver Holdings', 'Land & Plots', 'Residential Property', 'Vehicles'] },
+  { group: 'Financial Assets', items: ['Fixed & Recurring Deposits', 'Mutual Funds & SIPs', 'Direct Equity & Stocks', 'Government & Corporate Bonds', 'Emergency Reserves'] },
+];
+
+const BENEFITS = [
+  { title: 'Zero Fabricated Numbers', desc: 'Your dashboard and reports are computed strictly from your persisted MySQL records.' },
+  { title: 'Explainable AI Intelligence', desc: 'Every score factor, forecast method, and projection assumption is transparently documented.' },
+  { title: 'Built for Indian Finances', desc: 'Native INR (₹) formatting, Indian asset classes, health/term insurance, and EMI tracking.' },
+  { title: 'Strict User Data Isolation', desc: 'Server-side JWT authentication and user-scoped queries ensure your records stay private.' },
+];
+
+const FAQS = [
+  {
+    q: 'How is the Financial Health Score calculated?',
+    a: 'Your score (0–100) is transparently computed across five weighted factors: Savings Rate (25 pts), Emergency Fund Adequacy (20 pts), Debt & EMI Burden (20 pts), Insurance Protection (15 pts), and Asset Diversification (20 pts).',
+  },
+  {
+    q: 'Are the AI forecasts guaranteed or fabricated?',
+    a: 'Neither. Expense forecasts use linear trend regression over your actual monthly history and require at least 2 months of data. Net-worth projections explicitly list their annual growth and savings assumptions and are educational estimates, not guarantees.',
+  },
+  {
+    q: 'Can I export my financial data?',
+    a: 'Yes. The Reports section supports Monthly, Annual, Income, Expense, Asset, Liability, Savings, and Net Worth reports with date filters and one-click CSV or printable PDF export.',
+  },
+  {
+    q: 'Is my financial information secure?',
+    a: 'Passwords are hashed with bcrypt, API routes require valid JWT tokens, and every database query is strictly filtered by your authenticated user ID.',
+  },
 ];
 
 function FAQItem({ q, a }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={`faq-item ${open ? 'is-open' : ''}`} onClick={() => setOpen(!open)}>
-      <div className="faq-question">
+    <div className={`lp-faq-item ${open ? 'is-open' : ''}`}>
+      <button type="button" className="lp-faq-q" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         <span>{q}</span>
-        <span className="faq-toggle">{open ? '\u2212' : '+'}</span>
-      </div>
-      {open && <div className="faq-answer">{a}</div>}
+        <span className="lp-faq-toggle">{open ? '−' : '+'}</span>
+      </button>
+      {open && <div className="lp-faq-a">{a}</div>}
     </div>
   );
 }
 
-function LandingPage() {
+function LandingPage({ isOverviewMode = false }) {
+  const [demoTab, setDemoTab] = useState('overview');
+  const [videoFailed, setVideoFailed] = useState(false);
+  const videoRef = useRef(null);
+  const activeDemo = DEMO_TABS[demoTab];
+
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mobileQuery = window.matchMedia('(max-width: 768px)');
+
+    const syncPlayback = () => {
+      if (motionQuery.matches || mobileQuery.matches) {
+        videoEl.pause();
+      } else {
+        videoEl.play().catch(() => {
+          // Ignore autoplay restriction errors gracefully
+        });
+      }
+    };
+
+    syncPlayback();
+    motionQuery.addEventListener('change', syncPlayback);
+    mobileQuery.addEventListener('change', syncPlayback);
+
+    return () => {
+      motionQuery.removeEventListener('change', syncPlayback);
+      mobileQuery.removeEventListener('change', syncPlayback);
+    };
+  }, []);
+
   return (
-    <div className="landing">
-      {/* ── Hero ── */}
-      <section className="hero">
-        <video className="hero-video" autoPlay muted loop playsInline>
-          <source src={propertyVideo} type="video/mp4" />
-        </video>
-        <div className="hero-overlay"></div>
-        <div className="container hero-content">
-          <span className="hero-eyebrow">Personal Finance Platform for India</span>
-          <h1 className="hero-title">
-            Track. Analyze. <span className="hero-highlight">Grow.</span>
-          </h1>
-          <p className="hero-desc">
-            Digital Asset Tracker helps salaried professionals monitor income, expenses,
-            physical assets and investments, and turns them into a clear Financial Score,
-            Net Worth and personalised investment guidance.
-          </p>
-          <div className="hero-actions">
-            <Link to="/dashboard" className="btn btn-accent btn-lg">
-              Start Tracking
-            </Link>
-            <Link to="/investments" className="btn btn-lg btn-hero-secondary">
-              Explore Investments
-            </Link>
-            <Link to="/about" className="btn btn-lg btn-hero-ghost">
-              Learn More
-            </Link>
-          </div>
-          <div className="hero-trust">
-            <span>Free to use</span>
-            <span className="hero-trust-sep">•</span>
-            <span>Real-time calculations</span>
-            <span className="hero-trust-sep">•</span>
-            <span>No credit card required</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Capabilities ── */}
-      <section className="landing-section landing-section-bg">
-        <div className="container">
-          <div className="landing-section-head">
-            <span className="eyebrow">Capabilities</span>
-            <h2 className="landing-section-title">Everything you need to build wealth</h2>
-            <p className="landing-section-desc">
-              Four core capabilities that turn daily financial inputs into lasting clarity.
+    <div className="lp">
+      {/* 1. Hero Section */}
+      <section className="lp-hero">
+        {!videoFailed && (
+          <video
+            ref={videoRef}
+            className="lp-hero-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onError={() => setVideoFailed(true)}
+          >
+            <source src={propertyVideo} type="video/mp4" />
+          </video>
+        )}
+        <div className="lp-hero-overlay" aria-hidden="true" />
+        <div className="container lp-hero-grid">
+          <div className="lp-hero-copy">
+            <span className="lp-eyebrow">Personal Wealth &amp; AI Platform</span>
+            <h1 className="lp-hero-title">
+              Take Control of Your Wealth. Build Your Financial Future.
+            </h1>
+            <p className="lp-hero-subtitle">
+              Track your income, expenses, assets and investments in one intelligent platform.
+              Understand your financial health and make smarter financial decisions.
             </p>
-          </div>
-          <div className="capability-grid">
-            {capabilities.map((c, i) => (
-              <div key={c.title} className="capability-card card card-pad">
-                <span className="capability-num">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="capability-title">{c.title}</h3>
-                <p className="capability-desc">{c.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── How it works ── */}
-      <section className="landing-section">
-        <div className="container">
-          <div className="landing-section-head">
-            <span className="eyebrow">How it works</span>
-            <h2 className="landing-section-title">From inputs to insight in four steps</h2>
-          </div>
-          <div className="how-grid">
-            {howItWorks.map((step, i) => (
-              <div className="how-step" key={step.title}>
-                <div className="how-node">
-                  <span className="how-num">{i + 1}</span>
-                </div>
-                <h3 className="how-title">{step.title}</h3>
-                <p className="how-desc">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Financial health ── */}
-      <section className="landing-section landing-section-navy">
-        <div className="container">
-          <div className="landing-section-head light">
-            <span className="eyebrow eyebrow-light">Financial Health</span>
-            <h2 className="landing-section-title light">Understand your score</h2>
-            <p className="landing-section-desc light">
-              Your score determines your health status and the investments recommended to you.
-            </p>
-          </div>
-          <div className="health-grid">
-            {healthLevels.map((h) => (
-              <div key={h.label} className={`health-card health-${h.color}`}>
-                <div className="health-top">
-                  <span className="health-label">{h.label}</span>
-                  <span className="health-range">{h.range} / 100</span>
-                </div>
-                <p className="health-desc">{h.desc}</p>
-              </div>
-            ))}
-          </div>
-          <div className="landing-cta-center">
-            <Link to="/dashboard" className="btn btn-accent btn-lg">
-              Calculate My Score
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Assets showcase ── */}
-      <section className="landing-section">
-        <div className="container">
-          <div className="landing-section-head">
-            <span className="eyebrow">Asset Tracking</span>
-            <h2 className="landing-section-title">Track all your assets in one place</h2>
-            <p className="landing-section-desc">
-              From physical gold to vehicles to bank savings - centralise everything that
-              contributes to your net worth.
-            </p>
-          </div>
-          <div className="asset-showcase-grid">
-            {assetCards.map((a) => (
-              <Link to="/assets" key={a.label} className="asset-showcase-card">
-                <img src={a.img} alt={a.label} className="asset-showcase-img" />
-                <div className="asset-showcase-overlay">
-                  <span className="asset-showcase-label">{a.label}</span>
-                </div>
+            <div className="lp-hero-actions">
+              <Link
+                to={isOverviewMode ? '/dashboard' : '/login?mode=register'}
+                className="btn btn-accent btn-lg"
+              >
+                {isOverviewMode ? 'Open My Dashboard' : 'Get Started'}
               </Link>
-            ))}
+              <a href="#features" className="btn btn-lg lp-btn-outline-light">
+                Explore Features
+              </a>
+            </div>
+            <div className="lp-hero-meta">
+              <span>INR-native reporting</span>
+              <span>•</span>
+              <span>Explainable AI forecasts</span>
+              <span>•</span>
+              <span>MySQL-backed persistence</span>
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* ── Investments ── */}
-      <section className="landing-section landing-section-bg">
-        <div className="container">
-          <div className="landing-section-head">
-            <span className="eyebrow">Investments</span>
-            <h2 className="landing-section-title">Smart investment options</h2>
-            <p className="landing-section-desc">
-              Explore every major Indian asset class with guidance matched to your score.
-            </p>
-          </div>
-          <div className="invest-grid">
-            {investmentHighlights.map((inv) => (
-              <Link to="/investments" key={inv.title} className="invest-card card">
-                <div className="invest-img-wrap">
-                  <img src={inv.img} alt={inv.title} className="invest-img" />
-                </div>
-                <div className="invest-body">
-                  <h3 className="invest-title">{inv.title}</h3>
-                  <p className="invest-desc">{inv.desc}</p>
-                </div>
-              </Link>
-            ))}
-            <Link to="/investments" className="invest-card invest-explore card">
-              <div className="invest-explore-body">
-                <span className="eyebrow">Investment Explorer</span>
-                <h3 className="invest-title">Explore all 10 categories</h3>
-                <p className="invest-desc">
-                  Compare risk, returns, purpose and key characteristics across stocks,
-                  funds, gold, deposits, crypto and real estate.
-                </p>
-                <span className="invest-cta-link">Open Explorer</span>
+          <div className="lp-hero-card">
+            <div className="lp-demo-pill">DEMO DATA · SAMPLE PREVIEW</div>
+            <div className="lp-hero-card-head">
+              <div>
+                <div className="lp-hero-card-label">Illustrative Net Worth</div>
+                <div className="lp-hero-card-val">₹24,80,000</div>
               </div>
-            </Link>
-          </div>
-          <div className="invest-overview">
-            <img src={investmentImg} alt="Investment portfolio overview" className="invest-overview-img" />
-            <div className="invest-overview-body">
-              <h3 className="invest-overview-title">One dashboard for your whole portfolio</h3>
-              <p className="invest-overview-desc">
-                See how your existing investments shape your score, and get tailored
-                suggestions to fill gaps in your portfolio - from safe fixed deposits to
-                growth-focused equity.
-              </p>
-              <ul className="invest-overview-list">
-                <li>Investment overview on your dashboard</li>
-                <li>Risk-matched recommendations</li>
-                <li>10-year and 20-year wealth projections</li>
-              </ul>
+              <span className="lp-score-chip">Score 82/100</span>
+            </div>
+            <div className="lp-hero-mini-grid">
+              <div>
+                <span>Monthly Income</span>
+                <strong>₹1,15,000</strong>
+              </div>
+              <div>
+                <span>Monthly Expenses</span>
+                <strong>₹54,200</strong>
+              </div>
+              <div>
+                <span>Savings Rate</span>
+                <strong>52.9%</strong>
+              </div>
+            </div>
+            <div className="lp-hero-bars">
+              <div className="lp-bar-row">
+                <div className="lp-bar-top"><span>Financial Assets</span><span>₹19.8L</span></div>
+                <div className="lp-bar-track"><div className="lp-bar-fill" style={{ width: '68%' }} /></div>
+              </div>
+              <div className="lp-bar-row">
+                <div className="lp-bar-top"><span>Physical Assets</span><span>₹10.2L</span></div>
+                <div className="lp-bar-track"><div className="lp-bar-fill lp-bar-teal" style={{ width: '42%' }} /></div>
+              </div>
+              <div className="lp-bar-row">
+                <div className="lp-bar-top"><span>Liabilities</span><span>₹5.2L</span></div>
+                <div className="lp-bar-track"><div className="lp-bar-fill lp-bar-amber" style={{ width: '22%' }} /></div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Benefits ── */}
-      <section className="landing-section">
-        <div className="container">
-          <div className="landing-section-head">
-            <span className="eyebrow">Benefits</span>
-            <h2 className="landing-section-title">Why Digital Asset Tracker</h2>
+      {/* 2. Platform Introduction */}
+      <section className="lp-section lp-intro">
+        <div className="container lp-intro-box">
+          <div>
+            <span className="eyebrow">Built for Clarity</span>
+            <h2 className="section-title">One cohesive workspace for your entire financial life</h2>
           </div>
-          <div className="benefit-grid">
-            {benefits.map((b) => (
-              <div key={b.title} className="benefit-item">
-                <h3 className="benefit-title">{b.title}</h3>
-                <p className="benefit-desc">{b.desc}</p>
+          <p className="section-desc">
+            Spreadsheets break down as soon as you juggle monthly cashflow, physical gold or property,
+            mutual funds, insurance renewals, and loan EMIs. Digital Asset Tracker unifies every
+            account, asset, and liability into a single analytical system so you always know where you stand.
+          </p>
+        </div>
+      </section>
+
+      {/* 3. Key Platform Features */}
+      <section id="features" className="lp-section">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">Platform Capabilities</span>
+            <h2 className="section-title">Everything you need to manage personal wealth</h2>
+            <p className="section-desc">
+              Designed around disciplined tracking, transparent math, and clean visual reporting.
+            </p>
+          </div>
+          <div className="lp-features-grid">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="card lp-feature-card">
+                <div className="lp-feature-icon">{f.icon}</div>
+                <h3>{f.title}</h3>
+                <p>{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── FAQ ── */}
-      <section className="landing-section landing-section-bg">
-        <div className="container faq-layout">
-          <div className="faq-intro">
-            <span className="eyebrow">FAQ</span>
-            <h2 className="landing-section-title">Frequently asked questions</h2>
-            <p className="landing-section-desc">
-              Everything you need to know before getting started.
-            </p>
+      {/* 4. Interactive Dashboard Preview (Clearly Labelled Demo Data) */}
+      <section className="lp-section lp-demo-section">
+        <div className="container">
+          <div className="lp-demo-header">
+            <div>
+              <span className="eyebrow">Interactive Preview</span>
+              <h2 className="section-title">See how your financial command center works</h2>
+              <p className="section-desc">
+                Switch tabs below to preview portfolio analytics, cashflow breakdown, and AI projections.
+                All figures shown here are labelled demonstration data.
+              </p>
+            </div>
+            <span className="lp-demo-badge">Demonstration Data Only</span>
           </div>
-          <div className="faq-list">
-            {faqs.map((f) => (
+
+          <div className="card lp-demo-shell">
+            <div className="lp-demo-tabs">
+              {Object.entries(DEMO_TABS).map(([key, tab]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`lp-demo-tab ${demoTab === key ? 'is-active' : ''}`}
+                  onClick={() => setDemoTab(key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="lp-demo-metrics">
+              {activeDemo.metrics.map((m) => (
+                <div key={m.label} className="lp-demo-metric">
+                  <span className="lp-demo-metric-lbl">{m.label}</span>
+                  <strong className="lp-demo-metric-val">{m.val}</strong>
+                  <span className="lp-demo-metric-note">{m.note}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="lp-demo-bars">
+              {activeDemo.bars.map((b) => (
+                <div key={b.name} className="lp-demo-bar-row">
+                  <div className="lp-demo-bar-meta">
+                    <span>{b.name}</span>
+                    <strong>{b.amt}</strong>
+                  </div>
+                  <div className="lp-demo-track">
+                    <div className="lp-demo-fill" style={{ width: `${b.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. How the Platform Works */}
+      <section id="how-it-works" className="lp-section">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">How It Works</span>
+            <h2 className="section-title">From raw transactions to actionable wealth intelligence</h2>
+          </div>
+          <div className="lp-steps-grid">
+            {HOW_IT_WORKS.map((s) => (
+              <div key={s.step} className="card lp-step-card">
+                <span className="lp-step-num">{s.step}</span>
+                <h3>{s.title}</h3>
+                <p>{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Financial Insights & Predictions + 7. Asset Tracking */}
+      <section className="lp-section lp-split-section">
+        <div className="container lp-split-grid">
+          <div className="card card-pad lp-info-panel">
+            <span className="eyebrow">AI &amp; Forecasting</span>
+            <h2 className="section-title">Transparent predictions grounded in your history</h2>
+            <p className="section-desc" style={{ marginBottom: '1.25rem' }}>
+              Instead of opaque scores or fabricated numbers, our analytics engine inspects your actual
+              monthly income, expenses, emergency reserves, EMIs, and insurance coverage.
+            </p>
+            <ul className="lp-check-list">
+              <li>5-factor Financial Health Score with clear positive &amp; negative drivers</li>
+              <li>Linear-trend expense forecasting &amp; unusual category spike alerts</li>
+              <li>3-, 6-, and 12-month savings &amp; 3-scenario net worth projections</li>
+              <li>Context-aware AI Financial Assistant backed by your real records</li>
+            </ul>
+          </div>
+
+          <div className="card card-pad lp-info-panel">
+            <span className="eyebrow">Asset Tracking</span>
+            <h2 className="section-title">Track physical &amp; financial wealth together</h2>
+            <div className="lp-asset-groups">
+              {ASSET_CLASSES.map((grp) => (
+                <div key={grp.group} className="lp-asset-group">
+                  <h4>{grp.group}</h4>
+                  <ul>
+                    {grp.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Benefits */}
+      <section className="lp-section">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">Why Digital Asset Tracker</span>
+            <h2 className="section-title">Engineered for accuracy, privacy, and clarity</h2>
+          </div>
+          <div className="lp-benefits-grid">
+            {BENEFITS.map((b) => (
+              <div key={b.title} className="card lp-benefit-card">
+                <h3>{b.title}</h3>
+                <p>{b.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FAQ */}
+      <section className="lp-section lp-faq-section">
+        <div className="container lp-faq-wrap">
+          <div className="section-head">
+            <span className="eyebrow">FAQ</span>
+            <h2 className="section-title">Frequently asked questions</h2>
+          </div>
+          <div className="lp-faq-list">
+            {FAQS.map((f) => (
               <FAQItem key={f.q} q={f.q} a={f.a} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section className="landing-cta">
-        <div className="container landing-cta-inner">
-          <h2 className="landing-cta-title">Ready to take control of your finances?</h2>
-          <p className="landing-cta-desc">
-            Start tracking your assets, calculate your net worth and get personalised
-            investment recommendations - completely free.
-          </p>
-          <div className="landing-cta-actions">
-            <Link to="/dashboard" className="btn btn-accent btn-lg">
-              Get Started Free
+      {/* 10. Final Registration CTA */}
+      <section className="lp-cta-section">
+        <div className="container lp-cta-box">
+          <div>
+            <h2>Ready to build a clearer financial future?</h2>
+            <p>
+              Create your free account and start tracking your income, expenses, assets, and net worth today.
+            </p>
+          </div>
+          <div className="lp-cta-actions">
+            <Link
+              to={isOverviewMode ? '/dashboard' : '/login?mode=register'}
+              className="btn btn-accent btn-lg"
+            >
+              {isOverviewMode ? 'Go to Dashboard' : 'Get Started Free'}
             </Link>
-            <Link to="/login" className="btn btn-lg btn-cta-outline">
-              Create Account
-            </Link>
+            {!isOverviewMode && (
+              <Link to="/login" className="btn btn-lg lp-btn-outline-light">
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </section>
